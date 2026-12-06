@@ -1,0 +1,22 @@
+# Installed dependencies and generated build/test output.
+node_modules/
+dist/
+coverage/
+
+# Local tool state, OS files, and logs.
+.firebase/
+.DS_Store
+*.log
+
+# Local environment files; keep the safe template versioned.
+.env*
+!.env.example
+
+# Firebase credentials and local project configuration.
+service-account*.json
+firebase-service-account*.json
+*-firebase-adminsdk-*.json
+data/security_audit_logs.jsonl
+
+# Local Firebase web-app config (copy from the committed example).
+firebase-applet-config.json

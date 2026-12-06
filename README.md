@@ -89,14 +89,20 @@ Set the server-side values in `.env` (use `.env.example` as a reference; never c
 
 ### 4. Firebase Client Configuration
 
-The app loads its Firebase web-app configuration from the root `firebase-applet-config.json`. This file contains client identifiers and a Firebase API key used by the browser SDK; these values are included in the frontend and **are not server credentials or passwords**. Moving them into frontend environment variables would not make them secret.
+The app loads Firebase configuration from the root `firebase-applet-config.json`. This project-specific file is intentionally ignored by Git so your local configuration is not committed. Create it from the committed template:
+
+```powershell
+Copy-Item firebase-applet-config.example.json firebase-applet-config.json
+```
+
+Replace the `YOUR_...` placeholders with the Firebase web app settings and Firestore database ID for your project. The config has a Firebase web API key and client identifiers. These are not service-account credentials, and client-side values cannot be made secret by putting them in frontend environment variables; this project nevertheless keeps its local config file out of Git.
 
 - Keep service-account JSON files, private keys, and server API tokens out of this file and out of source control. Gemini, Safe Browsing, and VirusTotal credentials belong in server-side environment variables. `.gitignore` excludes common local Firebase Admin key filenames, but ignore rules do not remove files already tracked.
 - Restrict the Firebase API key in Google Cloud to the required APIs and your deployed site's HTTP referrers. Add only the local development origins you need.
 - Restrict the OAuth client's authorized origins/domains to the sites that should support sign-in. Review these settings when deploying to a new domain.
 - Treat Firestore Security Rules as the authorization boundary for client database access; a Firebase API key does not grant document access by itself.
 
-If configuring a different Firebase project, use that project's web-app configuration in this file and deploy the rules in `firestore.rules` to the matching Firestore database. Do not use a service-account key in the frontend.
+If configuring a different Firebase project, update your local config and deploy the rules in `firestore.rules` to the matching Firestore database. Do not use a service-account key in the frontend. If the real config was committed before, `.gitignore` alone will not remove it from Git history; remove it from tracking and rotate any credentials that were exposed.
 
 ---
 

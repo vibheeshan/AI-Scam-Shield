@@ -1,0 +1,197 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile and regional safety preferences.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "minLength": 3, "maxLength": 254 },
+        "photoURL": { "type": "string", "maxLength": 1024 },
+        "region": { "type": "string", "enum": ["IN", "US", "UK", "EU", "GLOBAL"] },
+        "preferredLanguage": { "type": "string", "enum": ["en", "hi", "ta"] },
+        "retentionDays": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email", "region", "preferredLanguage", "retentionDays", "createdAt", "updatedAt"]
+    },
+    "UserSettings": {
+      "title": "UserSettings",
+      "description": "Privacy, retention, language, and external check preferences for a user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "preferredLanguage": { "type": "string", "enum": ["en", "hi", "ta"] },
+        "region": { "type": "string", "enum": ["IN", "US", "UK", "EU", "GLOBAL"] },
+        "dataRetentionDays": { "type": "integer" },
+        "autoRedactSensitive": { "type": "boolean" },
+        "externalReputationEnabled": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "preferredLanguage", "region", "dataRetentionDays", "autoRedactSensitive", "externalReputationEnabled", "updatedAt"]
+    },
+    "ScanRecord": {
+      "title": "ScanRecord",
+      "description": "Persisted scam analysis report with calibrated score, confidence, and 5-part explainable breakdown.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "inputType": { "type": "string", "enum": ["message", "url", "email", "screenshot", "qr", "document", "transcript"] },
+        "scamCategory": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "inputPreview": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "sanitizedHash": { "type": "string", "minLength": 16, "maxLength": 128 },
+        "riskScore": { "type": "number" },
+        "riskLevel": { "type": "string", "enum": ["low", "medium", "high", "critical"] },
+        "confidence": { "type": "number" },
+        "evidenceStrength": { "type": "string", "enum": ["weak", "moderate", "strong"] },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "explanationWhat": { "type": "string", "maxLength": 1200 },
+        "explanationWhy": { "type": "string", "maxLength": 1200 },
+        "explanationConcern": { "type": "string", "maxLength": 1200 },
+        "explanationRisk": { "type": "string", "maxLength": 1200 },
+        "explanationNext": { "type": "string", "maxLength": 1200 },
+        "language": { "type": "string", "enum": ["en", "hi", "ta"] },
+        "indicatorsCount": { "type": "integer" },
+        "recommendationsCount": { "type": "integer" },
+        "externalChecksPerformed": { "type": "boolean" },
+        "externalStatus": { "type": "string", "maxLength": 160 },
+        "status": { "type": "string", "enum": ["active", "archived"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "inputType", "scamCategory", "inputPreview", "sanitizedHash",
+        "riskScore", "riskLevel", "confidence", "evidenceStrength", "summary",
+        "explanationWhat", "explanationWhy", "explanationConcern", "explanationRisk",
+        "explanationNext", "language", "indicatorsCount", "recommendationsCount",
+        "externalChecksPerformed", "externalStatus", "status", "createdAt", "updatedAt"
+      ]
+    },
+    "ScanIndicator": {
+      "title": "ScanIndicator",
+      "description": "Individual detected scam DNA indicator and evidence phrase linked to a scan.",
+      "type": "object",
+      "properties": {
+        "scanId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "severity": { "type": "string", "enum": ["low", "medium", "high", "critical"] },
+        "evidence": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "explanation": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "sourceLayer": { "type": "string", "enum": ["rule", "ml", "url_reputation", "ai_semantic", "ocr"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["scanId", "userId", "name", "severity", "evidence", "explanation", "sourceLayer", "createdAt"]
+    },
+    "ScanRecommendation": {
+      "title": "ScanRecommendation",
+      "description": "Actionable safety checklist recommendation linked to a scan.",
+      "type": "object",
+      "properties": {
+        "scanId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actionText": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "priority": { "type": "integer" },
+        "completed": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["scanId", "userId", "actionText", "priority", "completed", "createdAt", "updatedAt"]
+    },
+    "ChatSession": {
+      "title": "ChatSession",
+      "description": "AI Safety Assistant conversation thread owned by a user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "language": { "type": "string", "enum": ["en", "hi", "ta"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "language", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Individual message inside an AI Safety Assistant chat session.",
+      "type": "object",
+      "properties": {
+        "sessionId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "role": { "type": "string", "enum": ["user", "assistant"] },
+        "content": { "type": "string", "minLength": 1, "maxLength": 6000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["sessionId", "userId", "role", "content", "createdAt"]
+    },
+    "SafetyChecklist": {
+      "title": "SafetyChecklist",
+      "description": "Persisted user personal safe-browsing checklist state and alert preferences.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "completedItemIds": { "type": "array" },
+        "alertCategories": { "type": "array" },
+        "highRiskAlertsEnabled": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "completedItemIds", "alertCategories", "highRiskAlertsEnabled", "updatedAt"]
+    },
+    "FamilySafetyProfile": {
+      "title": "FamilySafetyProfile",
+      "description": "Consent-confirmed family safety member card owned strictly by the creator account (no cross-account access).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "memberAlias": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "roleLabel": { "type": "string", "enum": ["senior", "teen", "parent", "dependent"] },
+        "consentConfirmed": { "type": "boolean" },
+        "completedModulesCount": { "type": "integer" },
+        "notes": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "memberAlias", "roleLabel", "consentConfirmed", "completedModulesCount", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile documents isolated strictly to their owner."
+    },
+    "/user_settings/{userId}": {
+      "schema": { "$ref": "#/entities/UserSettings" },
+      "description": "Per-user safety, redaction, language, and retention preferences."
+    },
+    "/scans/{scanId}": {
+      "schema": { "$ref": "#/entities/ScanRecord" },
+      "description": "Top-level scam scan records owned by the authenticated user."
+    },
+    "/scans/{scanId}/indicators/{indicatorId}": {
+      "schema": { "$ref": "#/entities/ScanIndicator" },
+      "description": "Scam DNA indicators belonging to a specific scan."
+    },
+    "/scans/{scanId}/recommendations/{recommendationId}": {
+      "schema": { "$ref": "#/entities/ScanRecommendation" },
+      "description": "Personal safety action planner items belonging to a specific scan."
+    },
+    "/chat_sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/ChatSession" },
+      "description": "AI Safety Assistant conversation sessions owned by a user."
+    },
+    "/chat_sessions/{sessionId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Conversation messages within a user's AI Safety Assistant session."
+    },
+    "/safety_checklists/{userId}": {
+      "schema": { "$ref": "#/entities/SafetyChecklist" },
+      "description": "Per-user persisted interactive safe browsing checklist and scam alert subscription preferences."
+    },
+    "/family_safety_profiles/{profileId}": {
+      "schema": { "$ref": "#/entities/FamilySafetyProfile" },
+      "description": "Consent-confirmed family protection checklists and progress isolated strictly to the creating user."
+    }
+  }
+}

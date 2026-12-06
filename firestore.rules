@@ -1,0 +1,492 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(uid) {
+      return isVerifiedUser() && request.auth.uid == uid;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+          'uid', 'displayName', 'email', 'region',
+          'preferredLanguage', 'retentionDays', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'displayName', 'email', 'photoURL', 'region',
+          'preferredLanguage', 'retentionDays', 'createdAt', 'updatedAt'
+        ])
+        && data.uid is string
+        && isValidId(data.uid)
+        && data.uid == userId
+        && data.uid == request.auth.uid
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 120
+        && data.email is string
+        && data.email.size() >= 3
+        && data.email.size() <= 254
+        && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 1024))
+        && data.region is string
+        && data.region in ['IN', 'US', 'UK', 'EU', 'GLOBAL']
+        && data.preferredLanguage is string
+        && data.preferredLanguage in ['en', 'hi', 'ta']
+        && data.retentionDays is int
+        && data.retentionDays >= 7
+        && data.retentionDays <= 365
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUserSettings(data, userId) {
+      return data.keys().hasAll([
+          'userId', 'preferredLanguage', 'region', 'dataRetentionDays',
+          'autoRedactSensitive', 'externalReputationEnabled', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'preferredLanguage', 'region', 'dataRetentionDays',
+          'autoRedactSensitive', 'externalReputationEnabled', 'updatedAt'
+        ])
+        && data.userId is string
+        && isValidId(data.userId)
+        && data.userId == userId
+        && data.userId == request.auth.uid
+        && data.preferredLanguage is string
+        && data.preferredLanguage in ['en', 'hi', 'ta']
+        && data.region is string
+        && data.region in ['IN', 'US', 'UK', 'EU', 'GLOBAL']
+        && data.dataRetentionDays is int
+        && data.dataRetentionDays >= 7
+        && data.dataRetentionDays <= 365
+        && data.autoRedactSensitive is bool
+        && data.externalReputationEnabled is bool
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidScanRecord(data) {
+      return data.keys().hasAll([
+          'userId', 'inputType', 'scamCategory', 'inputPreview', 'sanitizedHash',
+          'riskScore', 'riskLevel', 'confidence', 'evidenceStrength', 'summary',
+          'explanationWhat', 'explanationWhy', 'explanationConcern', 'explanationRisk',
+          'explanationNext', 'language', 'indicatorsCount', 'recommendationsCount',
+          'externalChecksPerformed', 'externalStatus', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'inputType', 'scamCategory', 'inputPreview', 'sanitizedHash',
+          'riskScore', 'riskLevel', 'confidence', 'evidenceStrength', 'summary',
+          'explanationWhat', 'explanationWhy', 'explanationConcern', 'explanationRisk',
+          'explanationNext', 'language', 'indicatorsCount', 'recommendationsCount',
+          'externalChecksPerformed', 'externalStatus', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.userId is string
+        && isValidId(data.userId)
+        && data.userId == request.auth.uid
+        && data.inputType is string
+        && data.inputType in ['message', 'url', 'email', 'screenshot', 'qr', 'document', 'transcript']
+        && data.scamCategory is string
+        && data.scamCategory.size() >= 1
+        && data.scamCategory.size() <= 80
+        && data.inputPreview is string
+        && data.inputPreview.size() >= 1
+        && data.inputPreview.size() <= 500
+        && data.sanitizedHash is string
+        && data.sanitizedHash.size() >= 16
+        && data.sanitizedHash.size() <= 128
+        && data.riskScore is number
+        && data.riskScore >= 0
+        && data.riskScore <= 100
+        && data.riskLevel is string
+        && data.riskLevel in ['low', 'medium', 'high', 'critical']
+        && data.confidence is number
+        && data.confidence >= 0
+        && data.confidence <= 1
+        && data.evidenceStrength is string
+        && data.evidenceStrength in ['weak', 'moderate', 'strong']
+        && data.summary is string
+        && data.summary.size() >= 1
+        && data.summary.size() <= 1000
+        && data.explanationWhat is string
+        && data.explanationWhat.size() <= 1200
+        && data.explanationWhy is string
+        && data.explanationWhy.size() <= 1200
+        && data.explanationConcern is string
+        && data.explanationConcern.size() <= 1200
+        && data.explanationRisk is string
+        && data.explanationRisk.size() <= 1200
+        && data.explanationNext is string
+        && data.explanationNext.size() <= 1200
+        && data.language is string
+        && data.language in ['en', 'hi', 'ta']
+        && data.indicatorsCount is int
+        && data.indicatorsCount >= 0
+        && data.indicatorsCount <= 50
+        && data.recommendationsCount is int
+        && data.recommendationsCount >= 0
+        && data.recommendationsCount <= 50
+        && data.externalChecksPerformed is bool
+        && data.externalStatus is string
+        && data.externalStatus.size() <= 160
+        && data.status is string
+        && data.status in ['active', 'archived']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidScanIndicator(data, scanId) {
+      return data.keys().hasAll([
+          'scanId', 'userId', 'name', 'severity', 'evidence',
+          'explanation', 'sourceLayer', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'scanId', 'userId', 'name', 'severity', 'evidence',
+          'explanation', 'sourceLayer', 'createdAt'
+        ])
+        && data.scanId is string
+        && isValidId(data.scanId)
+        && data.scanId == scanId
+        && data.userId is string
+        && isValidId(data.userId)
+        && data.userId == request.auth.uid
+        && data.name is string
+        && data.name.size() >= 1
+        && data.name.size() <= 120
+        && data.severity is string
+        && data.severity in ['low', 'medium', 'high', 'critical']
+        && data.evidence is string
+        && data.evidence.size() >= 1
+        && data.evidence.size() <= 400
+        && data.explanation is string
+        && data.explanation.size() >= 1
+        && data.explanation.size() <= 600
+        && data.sourceLayer is string
+        && data.sourceLayer in ['rule', 'ml', 'url_reputation', 'ai_semantic', 'ocr']
+        && data.createdAt is timestamp;
+    }
+
+    function isValidScanRecommendation(data, scanId) {
+      return data.keys().hasAll([
+          'scanId', 'userId', 'actionText', 'priority',
+          'completed', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'scanId', 'userId', 'actionText', 'priority',
+          'completed', 'createdAt', 'updatedAt'
+        ])
+        && data.scanId is string
+        && isValidId(data.scanId)
+        && data.scanId == scanId
+        && data.userId is string
+        && isValidId(data.userId)
+        && data.userId == request.auth.uid
+        && data.actionText is string
+        && data.actionText.size() >= 1
+        && data.actionText.size() <= 500
+        && data.priority is int
+        && data.priority >= 1
+        && data.priority <= 50
+        && data.completed is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidChatSession(data) {
+      return data.keys().hasAll(['userId', 'title', 'language', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'title', 'language', 'createdAt', 'updatedAt'])
+        && data.userId is string
+        && isValidId(data.userId)
+        && data.userId == request.auth.uid
+        && data.title is string
+        && data.title.size() >= 1
+        && data.title.size() <= 140
+        && data.language is string
+        && data.language in ['en', 'hi', 'ta']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidChatMessage(data, sessionId) {
+      return data.keys().hasAll(['sessionId', 'userId', 'role', 'content', 'createdAt'])
+        && data.keys().hasOnly(['sessionId', 'userId', 'role', 'content', 'createdAt'])
+        && data.sessionId is string
+        && isValidId(data.sessionId)
+        && data.sessionId == sessionId
+        && data.userId is string
+        && isValidId(data.userId)
+        && data.userId == request.auth.uid
+        && data.role is string
+        && data.role in ['user', 'assistant']
+        && data.content is string
+        && data.content.size() >= 1
+        && data.content.size() <= 6000
+        && data.createdAt is timestamp;
+    }
+
+    function isValidSafetyChecklist(data, userId) {
+      return data.keys().hasAll([
+          'userId', 'completedItemIds', 'alertCategories', 'highRiskAlertsEnabled', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'completedItemIds', 'alertCategories', 'highRiskAlertsEnabled', 'updatedAt'
+        ])
+        && data.userId is string
+        && isValidId(data.userId)
+        && data.userId == userId
+        && data.userId == request.auth.uid
+        && data.completedItemIds is list
+        && data.completedItemIds.size() <= 30
+        && (data.completedItemIds.size() == 0 || data.completedItemIds[0] is string)
+        && data.alertCategories is list
+        && data.alertCategories.size() <= 15
+        && (data.alertCategories.size() == 0 || data.alertCategories[0] is string)
+        && data.highRiskAlertsEnabled is bool
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidFamilySafetyProfile(data) {
+      return data.keys().hasAll([
+          'userId', 'memberAlias', 'roleLabel', 'consentConfirmed',
+          'completedModulesCount', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'memberAlias', 'roleLabel', 'consentConfirmed',
+          'completedModulesCount', 'notes', 'createdAt', 'updatedAt'
+        ])
+        && data.userId is string
+        && isValidId(data.userId)
+        && data.userId == request.auth.uid
+        && data.memberAlias is string
+        && data.memberAlias.size() >= 1
+        && data.memberAlias.size() <= 80
+        && data.roleLabel is string
+        && data.roleLabel in ['senior', 'teen', 'parent', 'dependent']
+        && data.consentConfirmed is bool
+        && data.consentConfirmed == true
+        && data.completedModulesCount is int
+        && data.completedModulesCount >= 0
+        && data.completedModulesCount <= 50
+        && (!('notes' in data) || (data.notes is string && data.notes.size() <= 300))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isScanOwner(scanId) {
+      return exists(/databases/$(database)/documents/scans/$(scanId))
+        && get(/databases/$(database)/documents/scans/$(scanId)).data.userId == request.auth.uid;
+    }
+
+    function isScanOwnerAfter(scanId) {
+      return existsAfter(/databases/$(database)/documents/scans/$(scanId))
+        && getAfter(/databases/$(database)/documents/scans/$(scanId)).data.userId == request.auth.uid;
+    }
+
+    function isChatOwner(sessionId) {
+      return exists(/databases/$(database)/documents/chat_sessions/$(sessionId))
+        && get(/databases/$(database)/documents/chat_sessions/$(sessionId)).data.userId == request.auth.uid;
+    }
+
+    function isChatOwnerAfter(sessionId) {
+      return existsAfter(/databases/$(database)/documents/chat_sessions/$(sessionId))
+        && getAfter(/databases/$(database)/documents/chat_sessions/$(sessionId)).data.userId == request.auth.uid;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().email == existing().email
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'photoURL', 'region', 'preferredLanguage', 'retentionDays', 'updatedAt'
+        ]);
+      allow delete: if isValidId(userId) && isOwner(userId);
+    }
+
+    match /user_settings/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserSettings(incoming(), userId)
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserSettings(incoming(), userId)
+        && incoming().userId == existing().userId
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'preferredLanguage', 'region', 'dataRetentionDays',
+          'autoRedactSensitive', 'externalReputationEnabled', 'updatedAt'
+        ]);
+      allow delete: if isValidId(userId) && isOwner(userId);
+    }
+
+    match /scans/{scanId} {
+      allow get: if isValidId(scanId) && isVerifiedUser() && existing().userId == request.auth.uid;
+      allow list: if isVerifiedUser() && existing().userId == request.auth.uid;
+      allow create: if isValidId(scanId)
+        && isVerifiedUser()
+        && isValidScanRecord(incoming())
+        && incoming().status == 'active'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(scanId)
+        && isVerifiedUser()
+        && isValidScanRecord(incoming())
+        && existing().userId == request.auth.uid
+        && existing().status != 'archived'
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().status == 'archived'
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+      allow delete: if isValidId(scanId) && isVerifiedUser() && existing().userId == request.auth.uid;
+
+      match /indicators/{indicatorId} {
+        allow get: if isValidId(scanId) && isValidId(indicatorId)
+          && isVerifiedUser() && existing().userId == request.auth.uid && isScanOwner(scanId);
+        allow list: if isValidId(scanId) && isVerifiedUser()
+          && existing().userId == request.auth.uid && isScanOwner(scanId);
+        allow create: if isValidId(scanId) && isValidId(indicatorId)
+          && isVerifiedUser()
+          && isValidScanIndicator(incoming(), scanId)
+          && incoming().createdAt == request.time
+          && isScanOwnerAfter(scanId);
+        allow update: if false;
+        allow delete: if isValidId(scanId) && isValidId(indicatorId)
+          && isVerifiedUser() && existing().userId == request.auth.uid && isScanOwner(scanId);
+      }
+
+      match /recommendations/{recommendationId} {
+        allow get: if isValidId(scanId) && isValidId(recommendationId)
+          && isVerifiedUser() && existing().userId == request.auth.uid && isScanOwner(scanId);
+        allow list: if isValidId(scanId) && isVerifiedUser()
+          && existing().userId == request.auth.uid && isScanOwner(scanId);
+        allow create: if isValidId(scanId) && isValidId(recommendationId)
+          && isVerifiedUser()
+          && isValidScanRecommendation(incoming(), scanId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && isScanOwnerAfter(scanId);
+        allow update: if isValidId(scanId) && isValidId(recommendationId)
+          && isVerifiedUser()
+          && isValidScanRecommendation(incoming(), scanId)
+          && existing().userId == request.auth.uid
+          && incoming().scanId == existing().scanId
+          && incoming().userId == existing().userId
+          && incoming().actionText == existing().actionText
+          && incoming().priority == existing().priority
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['completed', 'updatedAt'])
+          && isScanOwner(scanId);
+        allow delete: if isValidId(scanId) && isValidId(recommendationId)
+          && isVerifiedUser() && existing().userId == request.auth.uid && isScanOwner(scanId);
+      }
+    }
+
+    match /chat_sessions/{sessionId} {
+      allow get: if isValidId(sessionId) && isVerifiedUser() && existing().userId == request.auth.uid;
+      allow list: if isVerifiedUser() && existing().userId == request.auth.uid;
+      allow create: if isValidId(sessionId)
+        && isVerifiedUser()
+        && isValidChatSession(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(sessionId)
+        && isVerifiedUser()
+        && isValidChatSession(incoming())
+        && existing().userId == request.auth.uid
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'language', 'updatedAt']);
+      allow delete: if isValidId(sessionId) && isVerifiedUser() && existing().userId == request.auth.uid;
+
+      match /messages/{messageId} {
+        allow get: if isValidId(sessionId) && isValidId(messageId)
+          && isVerifiedUser() && existing().userId == request.auth.uid && isChatOwner(sessionId);
+        allow list: if isValidId(sessionId) && isVerifiedUser()
+          && existing().userId == request.auth.uid && isChatOwner(sessionId);
+        allow create: if isValidId(sessionId) && isValidId(messageId)
+          && isVerifiedUser()
+          && isValidChatMessage(incoming(), sessionId)
+          && incoming().createdAt == request.time
+          && isChatOwnerAfter(sessionId);
+        allow update: if false;
+        allow delete: if isValidId(sessionId) && isValidId(messageId)
+          && isVerifiedUser() && existing().userId == request.auth.uid && isChatOwner(sessionId);
+      }
+    }
+
+    match /safety_checklists/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidSafetyChecklist(incoming(), userId)
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidSafetyChecklist(incoming(), userId)
+        && incoming().userId == existing().userId
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'completedItemIds', 'alertCategories', 'highRiskAlertsEnabled', 'updatedAt'
+        ]);
+      allow delete: if isValidId(userId) && isOwner(userId);
+    }
+
+    match /family_safety_profiles/{profileId} {
+      allow get: if isValidId(profileId) && isVerifiedUser() && existing().userId == request.auth.uid;
+      allow list: if isVerifiedUser() && existing().userId == request.auth.uid;
+      allow create: if isValidId(profileId)
+        && isVerifiedUser()
+        && isValidFamilySafetyProfile(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(profileId)
+        && isVerifiedUser()
+        && isValidFamilySafetyProfile(incoming())
+        && existing().userId == request.auth.uid
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'memberAlias', 'roleLabel', 'consentConfirmed', 'completedModulesCount', 'notes', 'updatedAt'
+        ]);
+      allow delete: if isValidId(profileId) && isVerifiedUser() && existing().userId == request.auth.uid;
+    }
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "generatedAt": "2026-12-06T08:45:07.785Z",
+  "datasetPath": "ml/datasets/scam_dataset.json",
+  "modelName": "Multinomial Naive Bayes (Unicode Unigram + Bigram Laplace)",
+  "splitMethod": "grouped_by_source_and_category",
+  "supportedLanguages": [
+    "en",
+    "hi",
+    "ta"
+  ],
+  "vocabularySize": 1994,
+  "totalSamples": 312,
+  "trainSamples": 230,
+  "testSamples": 82,
+  "accuracy": 0.9024,
+  "precision": 0.9231,
+  "recall": 0.878,
+  "f1Score": 0.9,
+  "falsePositiveRate": 0.0732,
+  "falseNegativeRate": 0.122,
+  "confusionMatrix": {
+    "truePositives": 36,
+    "falsePositives": 3,
+    "trueNegatives": 38,
+    "falseNegatives": 5
+  },
+  "byLanguage": {
+    "en": {
+      "totalSamples": 180,
+      "testSamples": 46,
+      "accuracy": 0.913,
+      "precision": 0.913,
+      "recall": 0.913,
+      "f1Score": 0.913
+    },
+    "hi": {
+      "totalSamples": 66,
+      "testSamples": 18,
+      "accuracy": 0.8889,
+      "precision": 0.8889,
+      "recall": 0.8889,
+      "f1Score": 0.8889
+    },
+    "ta": {
+      "totalSamples": 66,
+      "testSamples": 18,
+      "accuracy": 0.8889,
+      "precision": 1,
+      "recall": 0.7778,
+      "f1Score": 0.875
+    }
+  }
+}
